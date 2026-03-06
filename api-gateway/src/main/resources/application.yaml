@@ -1,0 +1,71 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # TokenRelay filter is essential: it passes the incoming JWT to downstream services
+#      default-filters:
+#        - TokenRelay
+
+      routes:
+        # Auth Service Route
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/auth/**
+          filters:
+            # Passes requests directly to auth-service context
+            - RewritePath=/auth/(?<segment>.*), /auth/$\{segment}
+
+        # Room Service Route
+        - id: room-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/rooms/**
+          filters:
+            # Maps external /rooms to internal /room-api context
+            - RewritePath=/rooms/(?<segment>.*), /room-api/$\{segment}
+
+        # Reservation Service Route
+        - id: reservation-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/reservations/**
+          filters:
+            # Maps external /reservations to internal /reservations-api context
+            - RewritePath=/reservations/(?<segment>.*), /reservations-api/$\{segment}
+
+      # Enable CORS for frontend applications
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
+# Swagger/OpenAPI Aggregation
+# This setup allows users to switch between services in the top-right dropdown of Swagger UI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: auth-service
+        url: /auth/v3/api-docs
+      - name: room-service
+        url: /rooms/v3/api-docs
+      - name: reservation-service
+        url: /reservations/v3/api-docs
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty.http.client: DEBUG

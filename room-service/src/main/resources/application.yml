@@ -1,0 +1,39 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /room-api
+
+spring:
+  application:
+    name: room-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/room_db
+    username: postgres
+    password: root
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    org.springframework.security: INFO
+    org.hibernate.SQL: DEBUG
+
+jwt:
+  secret: mySuperSecretKeyForBookingPlatform123456789

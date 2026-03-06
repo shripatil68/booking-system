@@ -1,0 +1,45 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /auth
+
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auth_db
+    username: postgres
+    password: root
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update   # For development only
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+
+logging:
+  level:
+    org.springframework.security: DEBUG   # Remove later in production
+    org.hibernate.SQL: DEBUG
+
+jwt:
+  secret: mySuperSecretKeyForBookingPlatform123456789
+  expiration: 900000   # 15 minutes in milliseconds
+#jwt:
+#  secret: ${JWT_SECRET:mysecretkeymysecretkeymysecretkeymysecretkey12345}
+#  expiration: 3600000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
